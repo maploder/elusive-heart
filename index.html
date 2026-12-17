@@ -1,0 +1,581 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Elusive Heart">
+<title>Elusive Heart – Suitor &amp; Rivals</title>
+<style>
+:root {
+  --bg: #ffffff; --subtle: #f6f6f7; --text: #1b1b1f; --text2: #5d5d66; --text3: #8a8a94;
+  --border: #d6d6dc; --border-strong: #a8a8b2; --focus: #2563eb;
+  --primary: #1f2937; --on-primary: #ffffff; --secondary: #ececf0; --accent-subtle: #dbe7ff;
+  --hover: #e4e4ea; --success: #15803d;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #111114; --subtle: #1a1a1f; --text: #ececf1; --text2: #a9a9b3; --text3: #7d7d88;
+    --border: #34343c; --border-strong: #55555f; --focus: #6ea0ff;
+    --primary: #e6e6ec; --on-primary: #111114; --secondary: #26262d; --accent-subtle: #1e2f55;
+    --hover: #2a2a32; --success: #4ade80;
+  }
+}
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html, body { margin: 0; padding: 0; }
+body {
+  background: var(--bg); color: var(--text);
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  min-height: 100vh; padding: max(16px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) max(24px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
+}
+.wrap { max-width: 560px; margin: 0 auto; display: flex; flex-direction: column; gap: 20px; }
+.top { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; flex-wrap: wrap; }
+h1 { font-size: 22px; margin: 0; }
+.round { font-size: 20px; font-weight: 600; }
+.stitle { font-size: 15px; font-weight: 600; color: var(--text2); margin: 0 0 8px; }
+button { font-family: inherit; touch-action: manipulation; }
+.btn {
+  min-height: 52px; padding: 10px 14px; font-size: 17px; font-weight: 600; border-radius: 8px;
+  border: 1px solid var(--border-strong); background: var(--secondary); color: var(--text);
+  cursor: pointer; width: 100%;
+}
+.btn.primary { border-color: var(--primary); background: var(--primary); color: var(--on-primary); }
+.btn.quiet { background: transparent; }
+.btn.big { min-height: 60px; font-size: 19px; }
+.grid3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.rival { border: 1px solid var(--border); border-radius: 8px; padding: 8px 6px; text-align: center; }
+.rival .n { font-size: 13px; color: var(--text2); }
+.rival .s { font-size: 22px; font-weight: 700; }
+.rival .d { font-size: 12px; color: var(--text3); }
+.col { display: flex; flex-direction: column; gap: 8px; }
+.drow { display: grid; grid-template-columns: minmax(64px, auto) 1fr; gap: 8px; align-items: center; }
+.dlabel { font-size: 14px; color: var(--text2); }
+.spots { display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px; }
+.spot {
+  min-height: 52px; padding: 2px; border-radius: 8px; border: 1px solid var(--border);
+  background: var(--subtle); color: var(--text); cursor: pointer;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; line-height: 1.1;
+}
+.spot.checked { border-color: var(--border-strong); background: var(--hover); }
+.spot.sel { border: 3px solid var(--focus); background: var(--accent-subtle); }
+.spot .num { font-size: 18px; font-weight: 600; }
+.spot .lab { font-size: 10px; min-height: 12px; color: var(--text2); }
+.grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.latest { border: 2px solid var(--border); border-radius: 12px; padding: 14px; }
+.latest.found { border-color: var(--success); }
+.latest div { font-size: 17px; }
+.latest div.first { font-weight: 700; }
+.latest div.foundline { font-size: 24px; font-weight: 700; color: var(--success); }
+.loglist { display: flex; flex-direction: column; gap: 6px; }
+.logitem { font-size: 14px; border-bottom: 1px solid var(--border); padding-bottom: 6px; }
+.logitem .r { color: var(--text3); }
+.setup { border: 2px solid var(--border-strong); border-radius: 12px; padding: 14px; display: flex; flex-direction: column; gap: 6px; }
+.setup .h { font-size: 18px; font-weight: 700; }
+.setup .l0 { font-size: 16px; }
+.setup .l { font-size: 17px; font-weight: 600; }
+.setup .n { font-size: 13px; color: var(--text2); }
+.setup .btn { margin-top: 4px; }
+.sep { border-top: 1px solid var(--border); padding-top: 14px; }
+.sw {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%;
+  min-height: 52px; padding: 8px 12px; border-radius: 8px; border: 1px solid var(--border);
+  background: var(--subtle); color: var(--text); font-size: 15px; text-align: left; cursor: pointer;
+}
+.sw:disabled { color: var(--text3); cursor: default; opacity: 0.6; }
+.sw .pill {
+  flex: 0 0 auto; min-width: 52px; text-align: center; padding: 4px 10px; border-radius: 9999px;
+  font-weight: 700; font-size: 13px; background: var(--secondary); color: var(--text2);
+}
+.sw.on:not(:disabled) .pill { background: var(--primary); color: var(--on-primary); }
+.note { font-size: 13px; color: var(--text3); }
+.revealrow { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+.revealrow .btn { width: auto; min-height: 40px; font-size: 13px; color: var(--text2); }
+.revealrow .info { font-size: 14px; }
+[hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <h1>Elusive Heart – Suitor &amp; Rivals</h1>
+    <div class="round" id="round"></div>
+  </div>
+
+  <div class="setup" id="setupPanel" hidden>
+    <div class="h">Setup</div>
+    <div id="setupLines"></div>
+    <div class="n" id="setupNote"></div>
+    <button type="button" class="btn" id="setupDoneBtn">Done / Start game</button>
+  </div>
+
+  <div>
+    <div class="stitle">Rivals</div>
+    <div class="grid3" id="rivalCards"></div>
+    <div class="grid3" style="margin-top:8px">
+      <button type="button" class="btn" data-ask="0">Ask Rival 1</button>
+      <button type="button" class="btn" data-ask="1">Ask Rival 2</button>
+      <button type="button" class="btn" data-ask="2">Ask Rival 3</button>
+    </div>
+  </div>
+
+  <div>
+    <div class="stitle" id="locTitle"></div>
+    <div class="col" id="grid"></div>
+    <div class="grid2" style="margin-top:10px">
+      <button type="button" class="btn primary" id="searchBtn">Search</button>
+      <button type="button" class="btn primary" id="wideBtn">Wide Search</button>
+    </div>
+  </div>
+
+  <button type="button" class="btn big" id="roundEndBtn">Round End</button>
+
+  <div class="latest" id="latest" hidden></div>
+
+  <div id="logWrap" hidden>
+    <div class="stitle">Log</div>
+    <div class="loglist" id="logList"></div>
+  </div>
+
+  <div class="col sep">
+    <div class="stitle">Options</div>
+    <button type="button" class="sw" role="switch" id="noHiddenSw"><span>No hidden paths</span><span class="pill"></span></button>
+    <button type="button" class="sw" role="switch" id="tipOffSw"><span>Suitor uses hidden paths only after a tip-off</span><span class="pill"></span></button>
+    <div class="note" id="tipOffNote" hidden>No effect while No hidden paths is on.</div>
+  </div>
+
+  <div class="col sep">
+    <div class="grid2" id="newRow" style="grid-template-columns:1fr">
+      <button type="button" class="btn quiet" id="newBtn">New Game</button>
+      <button type="button" class="btn quiet" id="cancelBtn" hidden>Cancel</button>
+    </div>
+    <div class="revealrow">
+      <button type="button" class="btn quiet" id="revealBtn">Reveal Suitor 1 (testing)</button>
+      <span class="info" id="revealInfo" hidden></span>
+    </div>
+  </div>
+</div>
+
+<script>
+(function () {
+"use strict";
+
+// ---------- Board (ported from the Page) ----------
+var ROADS = {
+  1: [2, 4, 6], 2: [1, 3], 3: [2, 4, 12, 23], 4: [1, 3, 5], 5: [4, 6], 6: [1, 5, 21],
+  7: [8, 10, 12], 8: [7, 9], 9: [8, 10, 18], 10: [7, 9, 11], 11: [10, 12, 15], 12: [3, 7, 11],
+  13: [14, 16, 18], 14: [13, 15], 15: [11, 14, 16, 24], 16: [13, 15, 17], 17: [16, 18], 18: [9, 13, 17],
+  19: [20, 22, 24], 20: [19, 21], 21: [6, 20, 22], 22: [19, 21, 23], 23: [3, 22, 24], 24: [15, 19, 23]
+};
+var SPECIAL = [[5, 16], [10, 23], [12, 18]];
+
+function assertSymmetric(g, name) {
+  for (var s = 1; s <= 24; s++) {
+    if (!g[s]) throw new Error(name + ": missing spot " + s);
+    for (var k = 0; k < g[s].length; k++) {
+      var n = g[s][k];
+      if (!g[n] || g[n].indexOf(s) === -1) throw new Error(name + ": asymmetric adjacency " + s + " -> " + n);
+    }
+  }
+}
+function buildRoadGraph() {
+  var g = {};
+  for (var s = 1; s <= 24; s++) g[s] = (ROADS[s] || []).slice();
+  assertSymmetric(g, "roads");
+  return g;
+}
+function buildFullGraph(roads) {
+  var g = {};
+  for (var s = 1; s <= 24; s++) g[s] = roads[s].slice();
+  for (var k = 0; k < SPECIAL.length; k++) {
+    var a = SPECIAL[k][0], b = SPECIAL[k][1];
+    if (g[a].indexOf(b) === -1) g[a].push(b);
+    if (g[b].indexOf(a) === -1) g[b].push(a);
+  }
+  assertSymmetric(g, "full");
+  return g;
+}
+function distancesFrom(start, g) {
+  var dist = new Array(25).fill(-1);
+  dist[start] = 0;
+  var queue = [start];
+  while (queue.length > 0) {
+    var cur = queue.shift();
+    for (var k = 0; k < g[cur].length; k++) {
+      var n = g[cur][k];
+      if (dist[n] === -1) { dist[n] = dist[cur] + 1; queue.push(n); }
+    }
+  }
+  return dist;
+}
+function assertReachable(g, name) {
+  for (var s = 1; s <= 24; s++) {
+    if (distancesFrom(s, g).slice(1).indexOf(-1) !== -1) throw new Error(name + ": spot " + s + " cannot reach every spot");
+  }
+}
+var ROAD_GRAPH = buildRoadGraph();
+var FULL_GRAPH = buildFullGraph(ROAD_GRAPH);
+assertReachable(ROAD_GRAPH, "roads");
+assertReachable(FULL_GRAPH, "full");
+
+function isSpecialStep(a, b) { return ROAD_GRAPH[a].indexOf(b) === -1; }
+
+var DISTRICT_NAMES = ["A", "B", "C", "D"];
+function districtOf(spot) { return Math.floor((spot - 1) / 6); }
+function districtsAdjacent(a, b, g) {
+  if (a === b) return true;
+  for (var s = 1; s <= 24; s++) {
+    if (districtOf(s) !== a) continue;
+    for (var k = 0; k < g[s].length; k++) if (districtOf(g[s][k]) === b) return true;
+  }
+  return false;
+}
+function pick(arr) { return arr[Math.floor(Math.random() * arr.length)]; }
+
+function randomWalk(start, steps, g) {
+  var cur = start, prev = null, usedHidden = false;
+  for (var i = 0; i < steps; i++) {
+    var ns = g[cur];
+    var forward = prev === null ? ns : ns.filter(function (n) { return n !== prev; });
+    var options = forward.length > 0 ? forward : ns;
+    prev = cur;
+    var next = pick(options);
+    if (isSpecialStep(cur, next)) usedHidden = true;
+    cur = next;
+  }
+  return { end: cur, usedHidden: usedHidden };
+}
+function stepToward(from, target, g) {
+  if (from === target) return from;
+  var dist = distancesFrom(target, g);
+  var best = g[from].filter(function (n) { return dist[n] === dist[from] - 1; });
+  return best.length > 0 ? pick(best) : from;
+}
+function setupGame() {
+  var ds = [0, 1, 2, 3];
+  for (var i = ds.length - 1; i > 0; i--) {
+    var j = Math.floor(Math.random() * (i + 1));
+    var t = ds[i]; ds[i] = ds[j]; ds[j] = t;
+  }
+  var spotIn = function (d) { return d * 6 + 1 + Math.floor(Math.random() * 6); };
+  var rivals = [spotIn(ds[0]), spotIn(ds[1]), spotIn(ds[2])];
+  // Suitor 1: random district (uniform), random spot there, never on a rival's spot.
+  var sd = Math.floor(Math.random() * 4);
+  var suitor = spotIn(sd);
+  while (rivals.indexOf(suitor) !== -1) suitor = spotIn(sd);
+  return { rivals: rivals, suitor: suitor, round: 1, permitted: false, events: placeEvents(), freeDistrict: ds[3] };
+}
+function shuffle(arr) {
+  var a = arr.slice();
+  for (var i = a.length - 1; i > 0; i--) {
+    var j = Math.floor(Math.random() * (i + 1));
+    var t = a[i]; a[i] = a[j]; a[j] = t;
+  }
+  return a;
+}
+// 3–6 Event tokens on distinct spots, spread across districts: at most one per district
+// when possible; with 5–6 every district gets one and the extras go to different districts.
+function placeEvents() {
+  var count = 3 + Math.floor(Math.random() * 4);
+  var order = shuffle([0, 1, 2, 3]);
+  var chosen = [];
+  for (var i = 0; i < Math.min(count, 4); i++) chosen.push(order[i]);
+  for (var k = 0; k < count - 4; k++) chosen.push(order[k]);
+  var spots = [];
+  for (var m = 0; m < chosen.length; m++) {
+    var d = chosen[m];
+    var s = d * 6 + 1 + Math.floor(Math.random() * 6);
+    while (spots.indexOf(s) !== -1) s = d * 6 + 1 + Math.floor(Math.random() * 6);
+    spots.push(s);
+  }
+  return spots.sort(function (a, b) { return a - b; });
+}
+var EVENT_NOTE = "An Event on your start spot does not trigger now; it triggers only if you come back and stop on it.";
+function setupLines(g) {
+  var f = g.freeDistrict;
+  return [
+    "Setup. Rivals: " + g.rivals.map(function (s, i) { return rivalName(i) + " on spot " + s; }).join(", ") + ".",
+    "Place Event tokens on: " + g.events.join(", ") + ".",
+    "Start on any spot in District " + DISTRICT_NAMES[f] + " (" + (f * 6 + 1) + "–" + (f * 6 + 6) + ").",
+    EVENT_NOTE
+  ];
+}
+function rivalName(i) { return "Rival " + (i + 1); }
+function stepsText(n) { return n + (n === 1 ? " step" : " steps"); }
+
+// ---------- State ----------
+var STORE_KEY = "elusiveHeartSuitorRivals.v2";
+var state = null;
+
+function freshState() {
+  var g = setupGame();
+  return { game: g, selected: null, checked: [], log: [{ id: 1, round: 1, lines: setupLines(g) }], nextId: 2, reveal: false, confirmNew: false, noHidden: false, tipOff: false, setupOpen: true };
+}
+function loadState() {
+  try {
+    var raw = window.localStorage.getItem(STORE_KEY);
+    if (!raw) return null;
+    var s = JSON.parse(raw);
+    if (!s || !s.game || !Array.isArray(s.game.rivals) || s.game.rivals.length !== 3 || !Array.isArray(s.log)) return null;
+    s.confirmNew = false;
+    if (typeof s.nextId !== "number") s.nextId = s.log.length + 1;
+    if (!Array.isArray(s.checked)) s.checked = [];
+    if (!Array.isArray(s.game.events) || typeof s.game.freeDistrict !== "number") return null;
+    if (typeof s.setupOpen !== "boolean") s.setupOpen = false;
+    return s;
+  } catch (e) { return null; }
+}
+function saveState() {
+  try {
+    var copy = {};
+    for (var k in state) if (Object.prototype.hasOwnProperty.call(state, k)) copy[k] = state[k];
+    copy.confirmNew = false;
+    window.localStorage.setItem(STORE_KEY, JSON.stringify(copy));
+  } catch (e) { /* storage unavailable: play without saving */ }
+}
+
+function sharedGraph() { return state.noHidden ? ROAD_GRAPH : FULL_GRAPH; }
+function suitorGraph(permitted) {
+  if (state.noHidden) return ROAD_GRAPH;
+  if (!state.tipOff) return FULL_GRAPH;
+  return permitted ? FULL_GRAPH : ROAD_GRAPH;
+}
+function addLog(round, lines, found) {
+  state.log.unshift({ id: state.nextId, round: round, lines: lines, found: !!found });
+  state.nextId += 1;
+}
+
+// ---------- Actions ----------
+function startNewGame() {
+  if (!state.confirmNew) { state.confirmNew = true; return render(); }
+  var g = setupGame();
+  state.game = g;
+  state.selected = null;
+  state.checked = [];
+  state.log = [{ id: state.nextId, round: 1, lines: setupLines(g) }];
+  state.setupOpen = true;
+  state.nextId += 1;
+  state.confirmNew = false;
+  render();
+}
+function ask(i) {
+  state.confirmNew = false;
+  var d = distancesFrom(state.game.rivals[i], sharedGraph())[state.game.suitor];
+  addLog(state.game.round, [rivalName(i) + ": he is " + stepsText(d) + " away."]);
+  render();
+}
+function search(wide) {
+  state.confirmNew = false;
+  if (state.selected === null) {
+    addLog(state.game.round, ["Pick a spot on the grid first, then press " + (wide ? "Wide Search" : "Search") + "."]);
+    return render();
+  }
+  var g = sharedGraph();
+  var spots = wide ? [state.selected].concat(g[state.selected]) : [state.selected];
+  spots.sort(function (a, b) { return a - b; });
+  state.checked = spots;
+  var label = (wide ? "Wide Search" : "Search") + " " + state.selected;
+  if (spots.indexOf(state.game.suitor) !== -1) {
+    var ran = randomWalk(state.game.suitor, 3, suitorGraph(true));
+    state.game.suitor = ran.end;
+    state.game.permitted = false;
+    addLog(state.game.round, [label + ": Found!", "He ran 3 steps."], true);
+  } else {
+    addLog(state.game.round, [label + ": Not there." + (wide ? " Checked: " + spots.join(", ") + "." : "")], false);
+  }
+  render();
+}
+function roundEnd() {
+  state.confirmNew = false;
+  var game = state.game;
+  var r = game.round;
+  var sg = sharedGraph();
+  var nSteps = Math.floor(Math.random() * 4);
+  var suitor = randomWalk(game.suitor, nSteps, suitorGraph(game.permitted)).end;
+  var r1 = stepToward(game.rivals[0], suitor, sg);
+  var d2 = districtOf(game.rivals[1]);
+  var ds = districtOf(suitor);
+  var r2 = districtsAdjacent(d2, ds, sg) ? stepToward(game.rivals[1], suitor, sg) : pick(sg[game.rivals[1]]);
+  var r3moves = r % 2 === 0;
+  var r3 = game.rivals[2];
+  if (r3moves) { r3 = stepToward(r3, suitor, sg); r3 = stepToward(r3, suitor, sg); }
+  var newRivals = [r1, r2, r3];
+  var shared = newRivals.indexOf(suitor) !== -1;
+  var lines = ["Round " + r + " end. Suitor 1 moved."];
+  newRivals.forEach(function (spot, i) {
+    var aff = spot === suitor ? 2 : districtOf(spot) === districtOf(suitor) ? 1 : 0;
+    var note = i === 2 && !r3moves ? " (stayed)" : "";
+    lines.push(rivalName(i) + " → spot " + spot + note + " · Affection +" + aff);
+  });
+  lines.push((r + 1) % 2 === 0 ? "Rival 3 moves next round" : "Rival 3 waits next round");
+  state.game = { suitor: suitor, rivals: newRivals, round: r + 1, permitted: shared, events: game.events, freeDistrict: game.freeDistrict };
+  if (r === 1) state.setupOpen = false;
+  state.checked = [];
+  addLog(r, lines);
+  render();
+}
+
+// ---------- Render ----------
+function el(id) { return document.getElementById(id); }
+function rivalsAt(spot) {
+  var out = [];
+  state.game.rivals.forEach(function (s, i) { if (s === spot) out.push("R" + (i + 1)); });
+  return out;
+}
+function render() {
+  var game = state.game;
+  el("round").textContent = "Round " + game.round;
+
+  var sp = el("setupPanel");
+  sp.hidden = !state.setupOpen;
+  if (state.setupOpen) {
+    var sl = el("setupLines");
+    sl.innerHTML = "";
+    setupLines(game).slice(0, 3).forEach(function (line, i) {
+      var d = document.createElement("div");
+      d.className = i === 0 ? "l0" : "l";
+      d.style.marginBottom = "6px";
+      d.textContent = line.replace("Setup. ", "");
+      sl.appendChild(d);
+    });
+    el("setupNote").textContent = EVENT_NOTE;
+  }
+
+  var rc = el("rivalCards");
+  rc.innerHTML = "";
+  game.rivals.forEach(function (s, i) {
+    var d = document.createElement("div");
+    d.className = "rival";
+    d.innerHTML = '<div class="n"></div><div class="s"></div><div class="d"></div>';
+    d.children[0].textContent = rivalName(i);
+    d.children[1].textContent = String(s);
+    d.children[2].textContent = "District " + DISTRICT_NAMES[districtOf(s)];
+    rc.appendChild(d);
+  });
+
+  el("locTitle").textContent = "Locations" + (state.selected !== null ? " · selected: " + state.selected : " · tap a spot") + (state.setupOpen ? " · E = Event" : "");
+  var grid = el("grid");
+  grid.innerHTML = "";
+  DISTRICT_NAMES.forEach(function (name, d) {
+    var row = document.createElement("div");
+    row.className = "drow";
+    var lab = document.createElement("div");
+    lab.className = "dlabel";
+    lab.textContent = "District " + name;
+    var spots = document.createElement("div");
+    spots.className = "spots";
+    for (var k = 0; k < 6; k++) {
+      (function (spot) {
+        var isSel = state.selected === spot;
+        var wasChecked = state.checked.indexOf(spot) !== -1;
+        var rs = rivalsAt(spot);
+        var showSuitor = state.reveal && game.suitor === spot;
+        var isEvent = state.setupOpen && game.events.indexOf(spot) !== -1;
+        var b = document.createElement("button");
+        b.type = "button";
+        b.className = "spot" + (isSel ? " sel" : wasChecked ? " checked" : "");
+        b.setAttribute("data-spot", String(spot));
+        var num = document.createElement("span");
+        num.className = "num";
+        num.textContent = String(spot);
+        var l = document.createElement("span");
+        l.className = "lab";
+        l.textContent = rs.join(" ") + (showSuitor ? (rs.length ? " " : "") + "S1" : "");
+        if (isEvent) l.textContent += ((rs.length || showSuitor) ? " " : "") + "E";
+        b.appendChild(num);
+        b.appendChild(l);
+        b.addEventListener("click", function () { state.selected = spot; state.confirmNew = false; render(); });
+        spots.appendChild(b);
+      })(d * 6 + 1 + k);
+    }
+    row.appendChild(lab);
+    row.appendChild(spots);
+    grid.appendChild(row);
+  });
+
+  var latest = state.log.length > 0 ? state.log[0] : null;
+  var lb = el("latest");
+  if (latest) {
+    lb.hidden = false;
+    lb.className = "latest" + (latest.found ? " found" : "");
+    lb.innerHTML = "";
+    latest.lines.forEach(function (line, i) {
+      var d = document.createElement("div");
+      d.textContent = line;
+      if (line.indexOf("Found!") !== -1) d.className = "foundline";
+      else if (i === 0) d.className = "first";
+      lb.appendChild(d);
+    });
+  } else lb.hidden = true;
+
+  var lw = el("logWrap");
+  var ll = el("logList");
+  ll.innerHTML = "";
+  if (state.log.length > 1) {
+    lw.hidden = false;
+    state.log.slice(1).forEach(function (e) {
+      var d = document.createElement("div");
+      d.className = "logitem";
+      var r = document.createElement("span");
+      r.className = "r";
+      r.textContent = "R" + e.round + " · ";
+      d.appendChild(r);
+      d.appendChild(document.createTextNode(e.lines.join(" ")));
+      ll.appendChild(d);
+    });
+  } else lw.hidden = true;
+
+  var nh = el("noHiddenSw"), to = el("tipOffSw");
+  nh.className = "sw" + (state.noHidden ? " on" : "");
+  nh.setAttribute("aria-checked", String(state.noHidden));
+  nh.querySelector(".pill").textContent = state.noHidden ? "On" : "Off";
+  to.className = "sw" + (state.tipOff ? " on" : "");
+  to.setAttribute("aria-checked", String(state.tipOff));
+  to.disabled = state.noHidden;
+  to.querySelector(".pill").textContent = state.tipOff ? "On" : "Off";
+  el("tipOffNote").hidden = !state.noHidden;
+
+  var nb = el("newBtn"), cb = el("cancelBtn");
+  el("newRow").style.gridTemplateColumns = state.confirmNew ? "1fr 1fr" : "1fr";
+  nb.className = "btn " + (state.confirmNew ? "primary" : "quiet");
+  nb.textContent = state.confirmNew ? "Tap again to start a new game" : "New Game";
+  cb.hidden = !state.confirmNew;
+
+  el("revealBtn").textContent = state.reveal ? "Hide Suitor 1" : "Reveal Suitor 1 (testing)";
+  var ri = el("revealInfo");
+  ri.hidden = !state.reveal;
+  var tipOffActive = state.tipOff && !state.noHidden;
+  ri.textContent = "Suitor 1 is on spot " + game.suitor + (tipOffActive ? " · hidden-path permission: " + (game.permitted ? "yes" : "no") : "");
+
+  saveState();
+}
+
+// ---------- Wiring ----------
+document.querySelectorAll("[data-ask]").forEach(function (b) {
+  b.addEventListener("click", function () { ask(Number(b.getAttribute("data-ask"))); });
+});
+el("searchBtn").addEventListener("click", function () { search(false); });
+el("wideBtn").addEventListener("click", function () { search(true); });
+el("roundEndBtn").addEventListener("click", roundEnd);
+el("noHiddenSw").addEventListener("click", function () { state.noHidden = !state.noHidden; state.confirmNew = false; render(); });
+el("tipOffSw").addEventListener("click", function () { if (state.noHidden) return; state.tipOff = !state.tipOff; state.confirmNew = false; render(); });
+el("newBtn").addEventListener("click", startNewGame);
+el("cancelBtn").addEventListener("click", function () { state.confirmNew = false; render(); });
+el("revealBtn").addEventListener("click", function () { state.reveal = !state.reveal; render(); });
+el("setupDoneBtn").addEventListener("click", function () { state.setupOpen = false; state.confirmNew = false; render(); });
+
+state = loadState() || freshState();
+render();
+
+// Exposed for headless testing only.
+window.__eh = {
+  get state() { return state; },
+  graphs: { ROAD_GRAPH: ROAD_GRAPH, FULL_GRAPH: FULL_GRAPH },
+  randomWalk: randomWalk, isSpecialStep: isSpecialStep, setupGame: setupGame
+};
+})();
+</script>
+</body>
+</html>
