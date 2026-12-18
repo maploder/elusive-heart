@@ -45,11 +45,28 @@ button { font-family: inherit; touch-action: manipulation; }
 .btn.primary { border-color: var(--primary); background: var(--primary); color: var(--on-primary); }
 .btn.quiet { background: transparent; }
 .btn.big { min-height: 60px; font-size: 19px; }
-.grid3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
-.rival { border: 1px solid var(--border); border-radius: 8px; padding: 8px 6px; text-align: center; }
+.grid3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.colL > div, .grid3 > * { min-width: 0; box-sizing: border-box; }
+.rival { border: 1px solid var(--border); border-radius: 8px; padding: 5px 4px; text-align: center; min-width: 0; box-sizing: border-box; }
 .rival .n { font-size: 13px; color: var(--text2); }
 .rival .s { font-size: 22px; font-weight: 700; }
 .rival .d { font-size: 12px; color: var(--text3); }
+.arow { display: flex; justify-content: center; gap: 4px; align-items: center; margin-top: 4px; min-width: 0; }
+.abtn {
+  width: 24px; min-width: 24px; height: 24px; min-height: 24px; flex: 0 0 auto; padding: 0; border-radius: 7px; border: 1px solid var(--border-strong);
+  background: var(--secondary); color: var(--text); font-size: 20px; font-weight: 700; line-height: 1; cursor: pointer;
+}
+.abtn:disabled { opacity: 0.35; cursor: default; }
+.aval { font-size: 14px; font-weight: 700; white-space: nowrap; min-width: 26px; text-align: center; }
+.aval.danger { color: #dc2626; }
+@media (prefers-color-scheme: dark) { .aval.danger { color: #f87171; } }
+.ftog {
+  width: 100%; min-width: 0; height: 22px; min-height: 22px; margin-top: 3px; padding: 0 4px; border-radius: 9999px;
+  box-sizing: border-box; white-space: nowrap; overflow: hidden;
+  border: 1px solid var(--border-strong); background: var(--secondary); color: var(--text2);
+  font-size: 11px; font-weight: 700; cursor: pointer;
+}
+.ftog.fr { border-color: var(--success); color: var(--success); background: transparent; box-shadow: inset 0 0 0 1px var(--success); }
 .col { display: flex; flex-direction: column; gap: 8px; }
 .drow { display: grid; grid-template-columns: minmax(64px, auto) 1fr; gap: 8px; align-items: center; }
 .dlabel { font-size: 14px; color: var(--text2); }
@@ -312,6 +329,28 @@ function stepToward(from, target, g, avoid) {
 // Six-faced die (d6): rolled automatically at game start and at the start of every new round.
 function rollDie() { return 1 + Math.floor(Math.random() * 6); }
 var DIE_PIPS = { 1: [4], 2: [0, 8], 3: [0, 4, 8], 4: [0, 2, 6, 8], 5: [0, 2, 4, 6, 8], 6: [0, 3, 6, 2, 5, 8] };
+// Manual rival tracking (replaces paper): Affection 0..6 per rival, Hostile (false) / Friendly (true).
+function isIntArray(a, n, lo, hi) {
+  if (!Array.isArray(a) || a.length !== n) return false;
+  for (var i = 0; i < n; i++) if (typeof a[i] !== "number" || a[i] !== Math.floor(a[i]) || a[i] < lo || a[i] > hi) return false;
+  return true;
+}
+function isBoolArray(a, n) {
+  if (!Array.isArray(a) || a.length !== n) return false;
+  for (var i = 0; i < n; i++) if (typeof a[i] !== "boolean") return false;
+  return true;
+}
+function changeAffection(i, delta) {
+  state.confirmNew = false;
+  var a = state.game.affection[i] + delta;
+  state.game.affection[i] = Math.max(0, Math.min(6, a));
+  render();
+}
+function toggleFriendly(i) {
+  state.confirmNew = false;
+  state.game.friendly[i] = !state.game.friendly[i];
+  render();
+}
 function isValidDie(d) { return typeof d === "number" && d === Math.floor(d) && d >= 1 && d <= 6; }
 
 function setupGame() {
@@ -326,7 +365,7 @@ function setupGame() {
   var sd = Math.floor(Math.random() * 4);
   var suitor = spotIn(sd);
   while (rivals.indexOf(suitor) !== -1) suitor = spotIn(sd);
-  return { rivals: rivals, suitor: suitor, round: 1, permitted: false, events: placeEvents(), freeDistrict: ds[3], die: rollDie() };
+  return { rivals: rivals, suitor: suitor, round: 1, permitted: false, events: placeEvents(), freeDistrict: ds[3], die: rollDie(), affection: [0, 0, 0], friendly: [false, false, false] };
 }
 function shuffle(arr) {
   var a = arr.slice();
@@ -386,6 +425,8 @@ function loadState() {
     if (!Array.isArray(s.game.events) || typeof s.game.freeDistrict !== "number") return null;
     if (typeof s.setupOpen !== "boolean") s.setupOpen = false;
     if (!isValidDie(s.game.die)) s.game.die = rollDie();
+    if (!isIntArray(s.game.affection, 3, 0, 6)) s.game.affection = [0, 0, 0];
+    if (!isBoolArray(s.game.friendly, 3)) s.game.friendly = [false, false, false];
     return s;
   } catch (e) { return null; }
 }
@@ -483,7 +524,7 @@ function roundEnd() {
     lines.push(rivalName(i) + " → spot " + spot);
   });
   lines.push((r + 1) % 2 === 0 ? "Rival 3 moves 2 steps next round" : "Rival 3 moves 1 step next round");
-  state.game = { suitor: suitor, rivals: newRivals, round: r + 1, permitted: shared, events: game.events, freeDistrict: game.freeDistrict, die: rollDie() };
+  state.game = { suitor: suitor, rivals: newRivals, round: r + 1, permitted: shared, events: game.events, freeDistrict: game.freeDistrict, die: rollDie(), affection: game.affection.slice(), friendly: game.friendly.slice() };
   if (r === 1) state.setupOpen = false;
   state.checked = [];
   addLog(r, lines);
@@ -530,6 +571,36 @@ function render() {
     d.children[0].textContent = rivalName(i);
     d.children[1].textContent = String(s);
     d.children[2].textContent = "District " + DISTRICT_NAMES[districtOf(s)];
+    (function (i) {
+      var aff = game.affection[i], fr = game.friendly[i];
+      var row = document.createElement("div");
+      row.className = "arow";
+      row.setAttribute("aria-label", rivalName(i) + " Affection");
+      var minus = document.createElement("button");
+      minus.type = "button"; minus.className = "abtn"; minus.textContent = "−";
+      minus.disabled = aff <= 0;
+      minus.setAttribute("aria-label", rivalName(i) + " Affection minus");
+      minus.addEventListener("click", function () { changeAffection(i, -1); });
+      var val = document.createElement("div");
+      val.className = "aval" + (aff >= 6 ? " danger" : "");
+      val.textContent = aff + "/6";
+      val.setAttribute("aria-label", rivalName(i) + " Affection " + aff + " of 6");
+      var plus = document.createElement("button");
+      plus.type = "button"; plus.className = "abtn"; plus.textContent = "+";
+      plus.disabled = aff >= 6;
+      plus.setAttribute("aria-label", rivalName(i) + " Affection plus");
+      plus.addEventListener("click", function () { changeAffection(i, 1); });
+      row.appendChild(minus); row.appendChild(val); row.appendChild(plus);
+      d.appendChild(row);
+      var tog = document.createElement("button");
+      tog.type = "button";
+      tog.className = "ftog" + (fr ? " fr" : "");
+      tog.textContent = fr ? "Friendly" : "Hostile";
+      tog.setAttribute("aria-pressed", String(fr));
+      tog.setAttribute("aria-label", rivalName(i) + " status: " + (fr ? "Friendly" : "Hostile") + ", tap to toggle");
+      tog.addEventListener("click", function () { toggleFriendly(i); });
+      d.appendChild(tog);
+    })(i);
     rc.appendChild(d);
   });
 
