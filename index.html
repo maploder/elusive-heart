@@ -392,6 +392,12 @@ function roundEnd() {
   var game = state.game;
   var r = game.round;
   var sg = sharedGraph();
+  // (0) Proximity Affection is checked on the positions at the START of Round End,
+  // before Suitor 1 moves and before the rivals move.
+  var affBefore = game.rivals.map(function (spot) {
+    return spot === game.suitor ? 2 : districtOf(spot) === districtOf(game.suitor) ? 1 : 0;
+  });
+  // (1) Suitor 1 moves 0–3 random steps, using his current permission
   var nSteps = Math.floor(Math.random() * 4);
   var suitor = randomWalk(game.suitor, nSteps, suitorGraph(game.permitted)).end;
   var r1 = stepToward(game.rivals[0], suitor, sg);
@@ -403,11 +409,14 @@ function roundEnd() {
   if (r3moves) { r3 = stepToward(r3, suitor, sg); r3 = stepToward(r3, suitor, sg); }
   var newRivals = [r1, r2, r3];
   var shared = newRivals.indexOf(suitor) !== -1;
-  var lines = ["Round " + r + " end. Suitor 1 moved."];
+  var lines = ["Round " + r + " end. Affection before movement:"];
+  game.rivals.forEach(function (spot, i) {
+    lines.push(rivalName(i) + " on spot " + spot + " · Affection +" + affBefore[i]);
+  });
+  lines.push("Then Suitor 1 moved.");
   newRivals.forEach(function (spot, i) {
-    var aff = spot === suitor ? 2 : districtOf(spot) === districtOf(suitor) ? 1 : 0;
     var note = i === 2 && !r3moves ? " (stayed)" : "";
-    lines.push(rivalName(i) + " → spot " + spot + note + " · Affection +" + aff);
+    lines.push(rivalName(i) + " → spot " + spot + note);
   });
   lines.push((r + 1) % 2 === 0 ? "Rival 3 moves next round" : "Rival 3 waits next round");
   state.game = { suitor: suitor, rivals: newRivals, round: r + 1, permitted: shared, events: game.events, freeDistrict: game.freeDistrict };
